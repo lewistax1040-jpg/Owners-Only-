@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import Workspace from "./workspace";
 
-export default async function Tax1120S({ searchParams }: { searchParams: Promise<{ id?: string }> }) {
+export default async function Tax1120S({ searchParams }: { searchParams: Promise<{ id?: string; new?: string }> }) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
@@ -26,7 +26,7 @@ export default async function Tax1120S({ searchParams }: { searchParams: Promise
   ]);
 
   const params = await searchParams;
-  const selected = params?.id ? (returns || []).find((item: any) => item.id === params.id) || null : (returns || [])[0] || null;
+  const selected = params?.new === "1" ? null : params?.id ? (returns || []).find((item: any) => item.id === params.id) || null : (returns || [])[0] || null;
 
   return <Workspace
     organizationId={membership.organization_id}
