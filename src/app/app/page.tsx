@@ -24,6 +24,7 @@ export default async function Dashboard() {
       <div className="eyebrow">Business workspace</div>
       <h1>{(membership.organizations as { name?: string } | null)?.name || "Owners Only"}</h1>
       <p className="muted">Your organization workspace is active. Choose a work area to continue.</p>
+      <p><Link href="/app/billing">Manage subscription · $29/month</Link></p>
       <div className="cards">
         <article className="card"><h3>S corporation tax</h3><p className="muted">Prepare a 2026 Form 1120-S test return and supporting workpapers.</p><Link href="/tax/1120s">Open Form 1120-S</Link></article>
         <article className="card"><h3>Accounting</h3><p className="muted">Manage the chart of accounts, post balanced journal entries, and review your trial balance and cash activity.</p><Link href="/app/accounting">Open accounting center</Link></article>
