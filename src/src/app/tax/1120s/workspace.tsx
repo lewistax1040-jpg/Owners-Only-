@@ -36,7 +36,8 @@ export default function Workspace({organizationId,organizationName,role,savedRet
   const line24z=["24a","24b","24c","24d"].reduce((s,k)=>s+n(tax[k]),0);
   const line26=Math.max(0,line23c+n(tax["25"])-line24z);
   const line27=Math.max(0,line24z-line23c-n(tax["25"]));
-  const line3c=n(scheduleK["3a"])-n(scheduleK["3b"]);\n  const line18=[ "1","2","3c","4","5a","5b","6","7","8a","8b","8c","9","10"].reduce((s,k)=>s+n(k==="1"?line22:k==="3c"?line3c:scheduleK[k]),0)-["11","12a","12b","12c","12d","12e","16f"].reduce((s,k)=>s+n(scheduleK[k]),0);
+  const line3c=n(scheduleK["3a"])-n(scheduleK["3b"]);
+  const line18=[ "1","2","3c","4","5a","5b","6","7","8a","8b","8c","9","10"].reduce((s,k)=>s+n(k==="1"?line22:k==="3c"?line3c:scheduleK[k]),0)-["11","12a","12b","12c","12d","12e","16f"].reduce((s,k)=>s+n(scheduleK[k]),0);
   return {line1c,line3,line6,line21,line22,line23c,line24z,line26,line27,line18,line3c};
  },[income,deductions,tax,scheduleK]);
  const diagnostics=useMemo(()=>{
