@@ -6,8 +6,9 @@ export const runtime = "nodejs";
 
 export async function POST() {
   try {
-    const secret = process.env.STRIPE_SECRET_KEY;
+    const secret = process.env.STRIPE_SECRET_KEY?.trim();
     if (!secret) return NextResponse.json({ error: "Stripe is not configured yet." }, { status: 503 });
+    if (/\s/.test(secret)) return NextResponse.json({ error: "Stripe secret key contains invalid whitespace. Update STRIPE_SECRET_KEY in Vercel." }, { status: 503 });
     const stripe = new Stripe(secret);
     const supabase = await createClient();
     const { data: { user } } = await supabase.auth.getUser();
