@@ -47,8 +47,13 @@ export default async function AccountingPage({ searchParams }: { searchParams: P
  const debitTotal=trial.reduce((s,a)=>s+a.debitBalance,0);
  const creditTotal=trial.reduce((s,a)=>s+a.creditBalance,0);
  const ar=(invoices||[]).reduce((s,i)=>s+Number(i.total||0),0);
- const income=(transactions||[]).filter(t=>t.entry_type==="income").reduce((s,t)=>s+Number(t.amount),0);
- const expenses=(transactions||[]).filter(t=>t.entry_type==="expense").reduce((s,t)=>s+Number(t.amount),0);
+ const income=trial.filter(a=>a.account_type==="revenue").reduce((s,a)=>s+a.creditBalance-a.debitBalance,0);
+ const expenses=trial.filter(a=>a.account_type==="expense").reduce((s,a)=>s+a.debitBalance-a.creditBalance,0);
+ const netIncome=income-expenses;
+ const assets=trial.filter(a=>a.account_type==="asset").reduce((s,a)=>s+a.debitBalance-a.creditBalance,0);
+ const liabilities=trial.filter(a=>a.account_type==="liability").reduce((s,a)=>s+a.creditBalance-a.debitBalance,0);
+ const equity=trial.filter(a=>a.account_type==="equity").reduce((s,a)=>s+a.creditBalance-a.debitBalance,0);
+ const totalEquity=equity+netIncome;
  const byType=["asset","liability","equity","revenue","expense"];
  return <main className="shell">
   <header className="top"><Link className="brand" href="/app">OWNERS <span>ONLY</span></Link><span className="pill">Accounting</span></header>
@@ -60,8 +65,8 @@ export default async function AccountingPage({ searchParams }: { searchParams: P
    {params.error && <div className="notice">{errors[params.error]||"The request could not be completed."}</div>}
    <div className="cards">
     <article className="card"><div className="eyebrow">Accounts receivable</div><h2>{money(ar)}</h2><p className="muted">Open customer invoices</p></article>
-    <article className="card"><div className="eyebrow">Income recorded</div><h2>{money(income)}</h2><p className="muted">From cash-basis transactions</p></article>
-    <article className="card"><div className="eyebrow">Expenses recorded</div><h2>{money(expenses)}</h2><p className="muted">From cash-basis transactions</p></article>
+    <article className="card"><div className="eyebrow">Income recorded</div><h2>{money(income)}</h2><p className="muted">From posted journal entries</p></article>
+    <article className="card"><div className="eyebrow">Expenses recorded</div><h2>{money(expenses)}</h2><p className="muted">From posted journal entries</p></article>
     <article className="card"><div className="eyebrow">Trial balance</div><h2>{money(debitTotal)}</h2><p className="muted">{Math.abs(debitTotal-creditTotal)<0.005?"Debits equal credits": "Difference: "+money(Math.abs(debitTotal-creditTotal))}</p></article>
    </div>
    <article className="panel">
@@ -86,6 +91,11 @@ export default async function AccountingPage({ searchParams }: { searchParams: P
      {trial.filter(a=>a.account_type===type).map(a=><tr key={a.id}><td>{a.account_code}</td><td>{a.account_name}</td><td>{a.normal_balance}</td><td>{money(a.debitBalance+a.creditBalance)}</td></tr>)}
     </tbody></table></div></section>)}
    </article>
+   <h2>Financial statements</h2>
+   <div className="cards">
+    <article className="panel"><h2>Income statement</h2><div className="statement-row"><span>Total revenue</span><b>{money(income)}</b></div><div className="statement-row"><span>Total expenses</span><b>{money(expenses)}</b></div><div className="statement-row total"><span>Net income</span><b>{money(netIncome)}</b></div></article>
+    <article className="panel"><h2>Balance sheet</h2><div className="statement-row"><span>Assets</span><b>{money(assets)}</b></div><div className="statement-row"><span>Liabilities</span><b>{money(liabilities)}</b></div><div className="statement-row"><span>Equity incl. current net income</span><b>{money(totalEquity)}</b></div><div className="statement-row total"><span>Liabilities + equity</span><b>{money(liabilities+totalEquity)}</b></div><p className="muted">Balance check: {Math.abs(assets-liabilities-totalEquity)<0.01?"In balance":"Out of balance by "+money(Math.abs(assets-liabilities-totalEquity))}</p></article>
+   </div>
    <h2>Trial balance</h2>
    <article className="panel"><div className="table-wrap"><table><thead><tr><th>Account</th><th>Debit</th><th>Credit</th></tr></thead><tbody>
     {trial.filter(a=>a.debitBalance||a.creditBalance).map(a=><tr key={a.id}><td>{a.account_code} · {a.account_name}</td><td>{a.debitBalance?money(a.debitBalance):"—"}</td><td>{a.creditBalance?money(a.creditBalance):"—"}</td></tr>)}
