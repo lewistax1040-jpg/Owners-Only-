@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import CheckoutButton from "./checkout-button";
+import PortalButton from "./portal-button";
 
 export default async function BillingPage({ searchParams }: { searchParams: Promise<{ success?: string; canceled?: string }> }) {
   const params = await searchParams;
@@ -28,7 +29,8 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
         <p className="muted">Access to the Owners Only business accounting and tax workspace. Subscription activation is confirmed by Stripe webhook events.</p>
         {billing && <p><strong>Current status:</strong> {billing.status}{billing.cancel_at_period_end ? " · Cancels at period end" : ""}</p>}
         {billing?.current_period_end && <p className="muted">Current period ends {new Date(billing.current_period_end).toLocaleDateString("en-US")}.</p>}
-        {canManage && !active && <CheckoutButton />}
+        {canManage && billing && <PortalButton />}
+        {canManage && !billing && <CheckoutButton />}
         {!canManage && <p className="muted">Ask your organization owner or admin to manage the subscription.</p>}
         {active && <p className="notice">Your organization has an active subscription.</p>}
       </article>
