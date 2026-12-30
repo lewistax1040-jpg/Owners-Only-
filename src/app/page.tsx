@@ -1,7 +1,1 @@
-import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
-export default async function Home() {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  redirect(user ? "/app" : "/login");
-}
+import Link from "next/link";export default function Home(){return <main className="shell"><header className="top"><a className="brand" href="/">OWNERS <span>ONLY</span></a><Link href="/login">Sign in</Link></header><section className="hero"><div className="eyebrow">Ownership starts with visibility</div><h1>Your business.<br/>Your numbers.<br/><span className="gold">Your control.</span></h1><p className="muted">A focused workspace for business owners, teams, and clients to manage financial operations with clarity.</p><div className="cards"><article className="card"><h3>Financial visibility</h3><p className="muted">Keep income, expenses, and reporting organized.</p></article><article className="card"><h3>Team access</h3><p className="muted">Give each team member the access their role requires.</p></article><article className="card"><h3>Tax preparation</h3><p className="muted">Organize S corporation return workpapers and review diagnostics.</p></article></div><p><Link href="/login">Enter Owners Only</Link></p></section></main>}

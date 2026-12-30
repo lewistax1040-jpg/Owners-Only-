@@ -1,35 +1,13 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
-
 export async function createClient() {
-  const cookieStore = await cookies();
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const supabasePublishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-
-  if (!supabaseUrl || !supabasePublishableKey) {
-    throw new Error("Supabase environment variables are missing.");
+ const store=await cookies(),url=process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+ if(!url||!key)throw new Error("Supabase environment variables are missing.");
+ return createServerClient(url,key,{cookies:{
+  getAll:()=>store.getAll(),
+  setAll(values:{name:string;value:string;options?:Parameters<typeof store.set>[2]}[]){
+   try{values.forEach(({name,value,options})=>{if(options)store.set(name,value,options);else store.set(name,value)})}
+   catch{/* Server Components cannot write cookies; middleware handles refreshes. */}
   }
-
-  type CookieToSet = {
-    name: string;
-    value: string;
-    options?: Parameters<typeof cookieStore.set>[2];
-  };
-
-  return createServerClient(supabaseUrl, supabasePublishableKey, {
-    cookies: {
-      getAll() {
-        return cookieStore.getAll();
-      },
-      setAll(cookiesToSet: CookieToSet[]) {
-        try {
-          cookiesToSet.forEach(({ name, value, options }) => {
-            cookieStore.set(name, value, options);
-          });
-        } catch {
-          // Server Components cannot write cookies; middleware handles refreshes.
-        }
-      },
-    },
-  });
+ }});
 }
